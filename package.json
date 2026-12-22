@@ -1,0 +1,56 @@
+{
+  "name": "local-browser-workspace",
+  "version": "0.3.19",
+  "description": "Portable terminal workspace that opens a real Chrome window for AI CLI browser reading.",
+  "main": "main.js",
+  "private": true,
+  "author": "Atmecode",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "smoke": "electron tests/electron-smoke.cjs",
+    "dist": "electron-builder --win portable"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "node-pty": "^1.1.0"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.atmecode.localbrowserworkspace",
+    "productName": "Local Browser Workspace",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "console-capture.js",
+      "preload.js",
+      "renderer/**",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "mcp",
+        "to": "mcp"
+      }
+    ],
+    "asar": true,
+    "npmRebuild": false,
+    "asarUnpack": [
+      "node_modules/node-pty/**"
+    ],
+    "win": {
+      "target": [
+        "portable"
+      ]
+    },
+    "portable": {
+      "artifactName": "LocalBrowserWorkspace-${version}-portable.exe"
+    }
+  }
+}

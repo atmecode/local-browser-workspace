@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+dev-data/
+data-dev/
+.chrome-cdp-profile/
+*.log
+.env
+.env.*
+!.env.example

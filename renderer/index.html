@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:"
+    />
+    <title>Local Browser Workspace</title>
+    <link rel="stylesheet" href="vendor/xterm.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body data-theme="dark">
+    <header class="toolbar">
+      <div class="brand">
+        <span class="dot"></span>
+        <span>Local Browser Workspace</span>
+      </div>
+
+      <div class="group workspace-group">
+        <span class="label">Workspace</span>
+        <span id="workspacePath" class="path" title="">...</span>
+        <button id="changeWorkspace" class="btn secondary" type="button">Change</button>
+        <button id="restartTerminal" class="btn secondary" type="button" title="Restart the terminal">Restart</button>
+      </div>
+
+      <div class="group">
+        <button id="openBrowser" class="btn primary" type="button">Open Browser</button>
+        <span id="browserPill" class="pill">Chrome: checking...</span>
+      </div>
+
+      <div class="group view-group">
+        <div class="gear-wrap">
+          <button id="gearToggle" class="btn secondary gear-toggle" type="button" title="Settings" aria-label="Settings" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><circle cx="8" cy="8" r="2.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 2.2V4.3M8 11.7v2.1M2.2 8h2.1M11.7 8h2.1M3.9 3.9l1.5 1.5M10.6 10.6l1.5 1.5M12.1 3.9l-1.5 1.5M5.4 10.6l-1.5 1.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/></svg></button>
+          <div id="gearMenu" class="gear-menu hidden" role="menu" aria-label="Settings">
+            <button id="mcpButton" class="btn secondary gear-item" type="button" role="menuitem">MCP Setup</button>
+            <div class="gear-row">
+              <span class="gear-label">Text size</span>
+              <span class="gear-pair">
+                <button id="fontMinus" class="btn small secondary" type="button" title="Smaller text" aria-label="Smaller text">A-</button>
+                <button id="fontPlus" class="btn small secondary" type="button" title="Bigger text" aria-label="Bigger text">A+</button>
+              </span>
+            </div>
+            <button id="themeToggle" class="btn secondary gear-item" type="button" role="menuitem" title="Switch theme">Dark</button>
+            <button id="touchToggle" class="btn secondary gear-item" type="button" role="menuitem" title="Touch mode: auto, on, off">Touch: Auto</button>
+            <div class="gear-row">
+              <span class="gear-label">Fullscreen</span>
+              <button id="fullscreenToggle" class="btn small secondary console-toggle" type="button" title="Toggle fullscreen">[ ]</button>
+            </div>
+          </div>
+        </div>
+        <button id="consoleToggle" class="btn secondary console-toggle" type="button" title="Show or hide browser console logs" aria-label="Browser console" aria-pressed="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path d="M2.4 4.2 6.6 8l-4.2 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.2 11.8h5.4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
+        <button id="debugToggle" class="btn secondary debug-toggle" type="button" title="Show or hide debug panel" aria-label="Debug" aria-pressed="false"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 5.2c2.1 0 3.6 1.7 3.6 4.1S10.1 14 8 14s-3.6-2.3-3.6-4.7S5.9 5.2 8 5.2Z"/><circle cx="8" cy="3.2" r="2.1" fill="currentColor"/><path d="M6.2 1.8 4.7.6M9.8 1.8 11.3.6M4.5 6.6 1.9 5.4M4.2 9H1.3M4.5 11.4 1.9 12.6M11.5 6.6l2.6-1.2M11.8 9h2.9M11.5 11.4l2.6 1.2" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><path d="M8 5.6v8" fill="none" stroke="var(--panel)" stroke-width="1" aria-hidden="true"/></svg></button>
+      </div>
+    </header>
+
+    <div id="touchBar" class="touch-bar" aria-label="Quick keys">
+      <button type="button" class="key" data-key="esc">Esc</button>
+      <button type="button" class="key" data-key="tab">Tab</button>
+      <button type="button" class="key" data-key="ctrl-c">Ctrl+C</button>
+      <button type="button" class="key" data-key="ctrl-l">Ctrl+L</button>
+      <button type="button" class="key" data-key="ctrl-d">Ctrl+D</button>
+      <button type="button" class="key" data-key="up">Up</button>
+      <button type="button" class="key" data-key="down">Down</button>
+      <button type="button" class="key" data-key="left">Left</button>
+      <button type="button" class="key" data-key="right">Right</button>
+      <button type="button" class="key" data-key="pgup">PgUp</button>
+      <button type="button" class="key" data-key="pgdn">PgDn</button>
+      <button type="button" class="key" data-key="enter">Enter</button>
+      <button type="button" class="key" data-action="copy">Copy</button>
+      <button type="button" class="key" data-action="paste">Paste</button>
+      <button type="button" class="key" data-action="selectall">Select all</button>
+    </div>
+
+    <main id="workArea">
+      <div id="terminalWrap">
+        <div id="terminal"></div>
+      </div>
+
+      <aside id="consolePanel" class="console-panel hidden" aria-label="Browser console logs">
+        <div class="console-head">
+          <div class="console-title">
+            <span id="consoleDot" class="console-dot"></span>
+            <strong>Browser Console</strong>
+            <span id="consoleStatus" class="console-status">Chrome not open</span>
+          </div>
+          <div class="console-actions">
+            <button id="consoleCopy" class="btn small secondary" type="button" title="Copy all logs">Copy</button>
+            <button id="consoleClear" class="btn small secondary" type="button" title="Clear logs">Clear</button>
+          </div>
+        </div>
+        <div id="consoleList" class="console-list" role="log" aria-live="polite"></div>
+      </aside>
+
+      <aside id="debugPanel" class="debug-panel hidden" aria-label="Debug information">
+        <div class="console-head">
+          <div class="console-title">
+            <span id="debugDot" class="console-dot"></span>
+            <strong>Debug</strong>
+            <span id="debugStatus" class="console-status">...</span>
+          </div>
+          <div class="console-actions">
+            <button id="debugRefresh" class="btn small secondary" type="button" title="Reload the active Chrome tab">Refresh</button>
+            <button id="debugClear" class="btn small secondary" type="button" title="Clear API calls">Clear</button>
+            <button id="debugIntercept" class="btn small secondary" type="button" title="Turn API call interception on or off" aria-pressed="false">Intercept: OFF</button>
+            <button id="debugContinue" class="btn small secondary" type="button" title="Continue the next paused API call (one per click)" aria-label="Continue the next paused API call" disabled><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true" focusable="false"><path d="M3.5 3.5 10 8l-6.5 4.5z" fill="currentColor"/><rect x="11.5" y="3" width="2" height="10" rx="0.6" fill="currentColor"/></svg></button>
+          </div>
+        </div>
+        <div id="debugList" class="debug-list" role="log" aria-live="polite"></div>
+      </aside>
+    </main>
+
+    <div id="touchMenu" class="touch-menu hidden" role="menu">
+      <button type="button" role="menuitem" data-action="copy">Copy selection</button>
+      <button type="button" role="menuitem" data-action="paste">Paste</button>
+      <button type="button" role="menuitem" data-action="selectall">Select all</button>
+      <button type="button" role="menuitem" data-action="keyboard">Show keyboard</button>
+      <button type="button" role="menuitem" data-action="close">Close</button>
+    </div>
+
+    <div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-card">
+        <div class="modal-head">
+          <h2 id="modalTitle">Connect your AI CLI</h2>
+          <button id="modalClose" class="btn secondary" type="button">Close</button>
+        </div>
+
+        <p class="hint">
+          Run your AI CLI in the terminal below. The browser MCP server is set up automatically for the workspace folder.
+          The server reads the Chrome window opened by <strong>Open Browser</strong> through Chrome DevTools Protocol.
+          If the agent asks to trust the project MCP config on first run, accept it once.
+        </p>
+
+        <section>
+          <h3>Automatic setup</h3>
+          <p class="hint small">
+            Config files are written in the workspace folder. Existing config is merged.
+            Restart the AI CLI if it was already running.
+          </p>
+          <div class="mcp-mode-row">
+            <label for="mcpMode">Write config for</label>
+            <select id="mcpMode">
+              <option value="auto">Auto-detect agents</option>
+              <option value="all">All agents (Freebuff, Claude, Cursor, VS Code, Gemini)</option>
+              <option value="both">Claude Code + Freebuff CLI only</option>
+            </select>
+          </div>
+          <pre id="autoSetupStatus"></pre>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h3>Claude Code (manual fallback)</h3>
+            <button class="btn small copy" type="button" data-copy="claudeCommand">Copy</button>
+          </div>
+          <pre id="claudeCommand"></pre>
+        </section>
+
+        <section>
+          <div class="section-head">
+            <h3>Freebuff CLI / generic MCP stdio config (manual fallback)</h3>
+            <button class="btn small copy" type="button" data-copy="jsonConfig">Copy</button>
+          </div>
+          <p class="hint small">
+            Use this only if automatic setup fails. Paste into <code>.agents/mcp.json</code> in the folder where you start Freebuff
+            (or into <code>~/.agents/mcp.json</code> for every project), then restart Freebuff.
+          </p>
+          <pre id="jsonConfig"></pre>
+        </section>
+
+        <section>
+          <h3>Other agents</h3>
+          <p class="hint small">
+            Add an MCP stdio server with command <code>node</code> and argument the script path shown above.
+            Then ask the agent to read the current Chrome tab. Auto-detect checks PATH for the agent
+            command and checks the workspace for its config folder. Switching the mode does not delete
+            config files made earlier.
+          </p>
+        </section>
+      </div>
+    </div>
+
+    <div id="picker" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="pickerTitle">
+      <div class="modal-card picker-card">
+        <div class="modal-head">
+          <h2 id="pickerTitle">Choose workspace folder</h2>
+          <button id="pickerClose" class="btn secondary" type="button">Cancel</button>
+        </div>
+        <div class="picker-bar">
+          <button id="pickerUp" class="btn secondary" type="button" title="Parent folder">Up</button>
+          <span id="pickerPath" class="picker-path" title=""></span>
+        </div>
+        <div id="pickerDrives" class="picker-drives"></div>
+        <ul id="pickerList" class="picker-list"></ul>
+        <div class="picker-foot">
+          <label class="picker-hidden"><input id="pickerShowHidden" type="checkbox" /> Show hidden folders</label>
+          <button id="pickerSelect" class="btn primary" type="button">Select this folder</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="vendor/xterm.js"></script>
+    <script src="vendor/addon-fit.js"></script>
+    <script src="renderer.js"></script>
+  </body>
+</html>
