@@ -1,5 +1,8 @@
 # Local Browser Workspace
 
+<img width="1873" height="1079" alt="image" src="https://github.com/user-attachments/assets/396f8243-9b83-4756-9045-738ff97fbc0f" />
+
+
 A portable Windows app (Electron) that combines a terminal with a button to open a **real Google Chrome** window. Run Claude Code, Freebuff, or any AI agent in the terminal, then let the agent **read and control** the current Chrome tab through MCP (Chrome DevTools Protocol).
 
 The browser is **not embedded**. The app launches real Chrome with a debug port and a separate portable profile, so websites (including Google login) see a normal Chrome. No extension, no Chrome flag to remember.
